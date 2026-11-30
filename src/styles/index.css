@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@layer base {
+  img, div {
+    image-rendering: pixelated;
+  }
+}
+
+@keyframes blurPulse {
+  0%, 100% {
+    filter: blur(0px);
+  }
+  50% {
+    filter: blur(2px);
+  }
+}
