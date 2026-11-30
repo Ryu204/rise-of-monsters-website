@@ -8,6 +8,7 @@ import { describeError, type UiError } from "@/api/errors";
 import { validateSignup } from "@/api/validation";
 import type { ResponsedUser } from "@/api/endpoints";
 import { session } from "@/api/auth";
+import ParallaxBgr from "@/components/ParallaxBgr";
 
 type FieldProps = {
   label: string;
@@ -80,10 +81,10 @@ export default function LoginScreen({ onLoggedIn }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-slate-900">
+    <ParallaxBgr>
       <form
         onSubmit={submit}
-        className="flex w-80 flex-col gap-3 rounded-xl bg-slate-800 p-6"
+        className="flex w-80 flex-col gap-3 bg-slate-800 p-6"
       >
         <h1 className="text-center text-2xl font-bold text-white">
           {mode === "login" ? "Login" : "Sign up"}
@@ -130,6 +131,6 @@ export default function LoginScreen({ onLoggedIn }: Props) {
           {mode === "login" ? "No account? Sign up" : "Have an account? Login"}
         </button>
       </form>
-    </div>
+    </ParallaxBgr>
   );
 }

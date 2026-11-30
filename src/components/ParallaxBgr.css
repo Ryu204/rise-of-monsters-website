@@ -1,0 +1,54 @@
+.parallax-layer {
+  position: absolute;
+  inset: 0;
+  
+  height: 100dvh;
+  background-repeat: repeat-x;
+  background-position: 0 bottom;
+  background-size: auto 100%;
+
+  pointer-events: none;
+  will-change: background-position;
+}
+
+/* Layer 1: Trees - slower movement */
+.parallax-trees {
+  z-index: 2;
+  animation: parallax-slow 25s linear infinite;
+}
+
+/* Layer 2: Distant scenery - faster movement */
+.parallax-sky {
+  z-index: 1;
+  animation: parallax-fast 40s linear infinite;
+}
+
+/* Static image: Moon is handled by React */
+
+/* Move exactly one tile width for seamless looping */
+@keyframes parallax-slow {
+  from {
+    background-position-x: 0;
+  }
+
+  to {
+    background-position-x: -200dvh;
+  }
+}
+
+@keyframes parallax-fast {
+  from {
+    background-position-x: 0;
+  }
+
+  to {
+    background-position-x: -200dvh;
+  }
+}
+
+/* Respect accessibility preferences */
+@media (prefers-reduced-motion: reduce) {
+  .parallax-layer {
+    animation: none;
+  }
+}
