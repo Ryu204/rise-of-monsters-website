@@ -11,3 +11,12 @@ const app = (
 
 // https://bun.com/docs/bundler/hot-reloading#import-meta-hot-data
 (import.meta.hot.data.root ??= createRoot(elem)).render(app);
+
+import { signup, login, refresh } from "./api/endpoints";
+import { describeError } from "./api/errors";
+import { session } from "./api/auth";
+Object.assign(window, {
+  api: { signup, login, refresh },
+  describeError,
+  session,
+});

@@ -2,41 +2,66 @@ import backgroundUrl from "@/assets/init-bgr.png";
 import titleUrl from "@/assets/title.png";
 import "./Init.css";
 import { LoadingBar } from "@/components/LoadingBar";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type SetStateAction } from "react";
+import { session } from "@/api/auth";
+import type { ResponsedUser } from "@/api/endpoints";
 
+type UserRestoredCallback = (user: ResponsedUser | null) => void;
+
+function loadUser(): Promise<ResponsedUser | null> {
+  return session.restore();
+}
+
+type Data = {
+  restoredUser: ResponsedUser | null;
+};
 async function loadData(
   onProgress: (progress: number) => void,
+  abortSignal: AbortSignal,
   mockTime = 3000,
-): Promise<void> {
-  return new Promise((res) => {
-    setTimeout(() => onProgress(0.2), 0.2 * mockTime);
-    setTimeout(() => onProgress(0.5), 0.5 * mockTime);
-    setTimeout(() => onProgress(0.8), 0.8 * mockTime);
-    setTimeout(() => onProgress(1), mockTime);
-    setTimeout(res, mockTime);
-  });
+): Promise<Data | undefined> {
+  const restoredUser = await loadUser();
+  onProgress(0.2);
+
+  await new Promise((res) => setTimeout(res, 0.3 * mockTime));
+  if (abortSignal.aborted) return;
+  onProgress(0.5);
+
+  await new Promise((res) => setTimeout(res, 0.3 * mockTime));
+  if (abortSignal.aborted) return;
+  onProgress(0.8);
+
+  await new Promise((res) => setTimeout(res, 0.2 * mockTime));
+  if (abortSignal.aborted) return;
+  onProgress(1.0);
+  return { restoredUser };
 }
 
 interface InitSceneProps {
-  onComplete: () => void;
+  onComplete: (restoredUser: ResponsedUser | null) => void;
 }
 
 export function InitScene({ onComplete }: InitSceneProps) {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    let mounted = true;
+    const abortController = new AbortController();
+    const abortSignal = abortController.signal;
+
     async function initialize() {
       try {
+        // Wait for intro animation
         await new Promise((res) => setTimeout(res, 2000));
-        await loadData((value: number) => {
-          if (mounted) {
-            setProgress(value);
-          }
-        });
-        if (mounted) {
-          setTimeout(onComplete, 1000);
-        }
+        if (abortSignal.aborted) return;
+        const data = await loadData(
+          (value: number) => setProgress(value),
+          abortSignal,
+        );
+        // Avoid abrupt switch
+        await new Promise((res) => setTimeout(res, 1000));
+        if (abortSignal.aborted) return;
+        if (!data) throw new Error("Data must exist if not aborted");
+        onComplete(data.restoredUser);
       } catch (error) {
         console.error("Failed to load game data:", error);
       }
@@ -44,9 +69,7 @@ export function InitScene({ onComplete }: InitSceneProps) {
 
     initialize();
 
-    return () => {
-      mounted = false;
-    };
+    return () => abortController.abort();
   }, [onComplete]);
 
   return (
